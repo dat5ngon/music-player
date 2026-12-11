@@ -554,8 +554,18 @@ function addTrackToPlaylist(pid, track) {
 function removeTrackFromPlaylist(pid, tid) {
     const pl = playlists.find(p => p.id === pid);
     if (!pl) return;
-    pl.tracks = pl.tracks.filter(t => t.id !== tid);
-    savePlaylists(); renderPlaylistTracksAsync(pl); showToast('Track removed');
+    const index = pl.tracks.findIndex(t => t.id === tid);
+    if (index === -1) return;
+    const [removed] = pl.tracks.splice(index, 1);
+    savePlaylists(); renderPlaylistTracksAsync(pl);
+    showToast('Track removed', { label: 'Undo', onClick: () => {
+        const target = playlists.find(p => p.id === pid);
+        if (!target || target.tracks.some(t => t.id === tid)) return;
+        target.tracks.splice(Math.min(index, target.tracks.length), 0, removed);
+        savePlaylists();
+        if (currentPlaylistId === pid) renderPlaylistTracksAsync(target);
+        showToast('Track restored');
+    }});
 }
 
 function deleteCurrentPlaylist() {
@@ -691,12 +701,21 @@ function escapeHtml(str) {
 }
 
 let toastTimeout;
-function showToast(msg) {
+// action: optional { label, onClick } button (e.g. Undo); toasts with an action stay 5s instead of 2.5s
+function showToast(msg, action) {
     let t = document.querySelector('.toast');
     if (!t) { t = document.createElement('div'); t.className = 'toast'; document.body.appendChild(t); }
-    t.textContent = msg; t.classList.add('show');
+    t.textContent = msg;
+    t.classList.toggle('has-action', !!action);
+    if (action) {
+        const btn = document.createElement('button');
+        btn.type = 'button'; btn.className = 'toast-action'; btn.textContent = action.label;
+        btn.onclick = () => { clearTimeout(toastTimeout); t.classList.remove('show'); action.onClick(); };
+        t.appendChild(btn);
+    }
+    t.classList.add('show');
     clearTimeout(toastTimeout);
-    toastTimeout = setTimeout(() => t.classList.remove('show'), 2500);
+    toastTimeout = setTimeout(() => t.classList.remove('show'), action ? 5000 : 2500);
 }
 
 // ---- Start ----
