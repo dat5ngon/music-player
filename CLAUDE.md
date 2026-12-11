@@ -57,7 +57,7 @@ Data is stored on Google Drive at `SafePlace/music-player/playlists.json`.
 ### Local server
 
 ```bash
-cd C:\01.Projects\music-player
+cd C:\04.Confidential\Projects\music-player
 python -m http.server 3001 --bind 127.0.0.1
 ```
 
@@ -88,3 +88,4 @@ GitHub Pages URL: `https://dat5ngon.github.io/music-player/`
 3. **No OAuth in music player** — all Google Drive operations go through SafePlace iframe via postMessage.
 4. **SafePlace dependency** — the music player relies on SafePlace's postMessage API. If SafePlace's API changes, update `safePlaceRequest()` and the sync functions in `app.js`.
 5. **Theme**: dark background (`#0a0a0a`), gold accent (`#d4a853`), Outfit body font, Oswald display font.
+6. **Bump `CACHE_NAME` in `sw.js` with every change** to `index.html`, `style.css` or any `.js` file -- the worker is cache-first, so returning users never see the change otherwise.
