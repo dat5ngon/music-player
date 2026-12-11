@@ -210,14 +210,14 @@ function createTrackElement(track, index, context, isOffline) {
         + '<div class="track-info">'
         + '<div class="track-title" title="' + escapeHtml(track.title) + '">' + escapeHtml(track.title) + '</div>'
         + '<div class="track-artist" title="' + escapeHtml(track.artist) + (track.album ? ' -- ' + escapeHtml(track.album) : '') + '">' + escapeHtml(track.artist) + (albumDisplay ? ' -- ' + escapeHtml(albumDisplay) : '') + '</div>'
-        + '<div class="track-duration">' + durationStr + (track.downloads ? ' Â· ' + formatNumber(track.downloads) + ' plays' : '') + ' <span class="full-track-badge">Full track</span> ' + offlineBadge + '</div>'
+        + '<div class="track-duration">' + durationStr + (track.downloads ? ' · ' + formatNumber(track.downloads) + ' plays' : '') + ' <span class="full-track-badge">Full track</span> ' + offlineBadge + '</div>'
         + '</div>'
         + '<div class="track-actions">'
-        + '<button class="track-action-btn play-btn" title="Play">â–º</button>'
+        + '<button class="track-action-btn play-btn" title="Play">►</button>'
         + (context === 'search' ? '<button class="track-action-btn add-btn" title="Add to playlist">+</button>' : '')
-        + (context === 'playlist' ? '<button class="track-action-btn remove-btn" title="Remove">âœ•</button>' : '')
-        + '<button class="track-action-btn dl-offline-btn' + (isOffline ? ' dl-offline-saved' : '') + '" title="' + (isOffline ? 'Remove offline copy' : 'Save for offline') + '">' + (isOffline ? 'âœ“' : 'â†“') + '</button>'
-        + '<button class="track-action-btn dl-device-btn" title="Download to device">ðŸ’¾</button>'
+        + (context === 'playlist' ? '<button class="track-action-btn remove-btn" title="Remove">✕</button>' : '')
+        + '<button class="track-action-btn dl-offline-btn' + (isOffline ? ' dl-offline-saved' : '') + '" title="' + (isOffline ? 'Remove offline copy' : 'Save for offline') + '">' + (isOffline ? '✓' : '↓') + '</button>'
+        + '<button class="track-action-btn dl-device-btn" title="Download to device">💾</button>'
         + '</div>';
     div.querySelector('.play-btn').addEventListener('click', (e) => { e.stopPropagation(); setQueueAndPlay(context, index, track); });
     div.addEventListener('dblclick', () => setQueueAndPlay(context, index, track));
@@ -265,7 +265,7 @@ async function handleOfflineToggle(track, trackEl) {
 function updateTrackOfflineUI(trackEl, isOffline) {
     const btn = trackEl.querySelector('.dl-offline-btn');
     if (btn) {
-        btn.textContent = isOffline ? 'âœ“' : 'â†“';
+        btn.textContent = isOffline ? '✓' : '↓';
         btn.title = isOffline ? 'Remove offline copy' : 'Save for offline';
         btn.classList.toggle('dl-offline-saved', isOffline);
     }
@@ -293,10 +293,10 @@ async function downloadAllPlaylistTracks() {
     for (const track of toDownload) {
         try { await downloadTrackForOffline(track, null); done++; } catch { failed++; }
         const dlBtn = document.getElementById('downloadAllBtn');
-        if (dlBtn) dlBtn.textContent = 'â†“ ' + done + '/' + toDownload.length;
+        if (dlBtn) dlBtn.textContent = '↓ ' + done + '/' + toDownload.length;
     }
     const dlBtn = document.getElementById('downloadAllBtn');
-    if (dlBtn) dlBtn.textContent = 'â†“ Offline';
+    if (dlBtn) dlBtn.textContent = '↓ Offline';
     if (currentPlaylistId) {
         const plNow = playlists.find(p => p.id === currentPlaylistId);
         if (plNow) await renderPlaylistTracksAsync(plNow);
@@ -385,9 +385,9 @@ function playNext() {
 
 function toggleRepeat() {
     const btn = document.getElementById('repeatBtn');
-    if (repeatMode === 'none') { repeatMode = 'all'; btn.textContent = 'â†»'; btn.classList.add('active'); btn.title = 'Repeat: All'; showToast('Repeat: All tracks'); }
-    else if (repeatMode === 'all') { repeatMode = 'one'; btn.textContent = 'â†»Â¹'; btn.classList.add('active'); btn.title = 'Repeat: One'; showToast('Repeat: Current track'); }
-    else { repeatMode = 'none'; btn.textContent = 'â†»'; btn.classList.remove('active'); btn.title = 'Repeat: Off'; showToast('Repeat: Off'); }
+    if (repeatMode === 'none') { repeatMode = 'all'; btn.textContent = '↻'; btn.classList.add('active'); btn.title = 'Repeat: All'; showToast('Repeat: All tracks'); }
+    else if (repeatMode === 'all') { repeatMode = 'one'; btn.textContent = '↻¹'; btn.classList.add('active'); btn.title = 'Repeat: One'; showToast('Repeat: Current track'); }
+    else { repeatMode = 'none'; btn.textContent = '↻'; btn.classList.remove('active'); btn.title = 'Repeat: Off'; showToast('Repeat: Off'); }
 }
 
 function playPrevious() {
@@ -404,7 +404,7 @@ function updateNowPlaying() {
     npArtist.textContent = currentTrack.artist;
     npImage.src = currentTrack.image || placeholderImage();
     npImage.alt = currentTrack.title;
-    playPauseBtn.textContent = isPlaying ? 'âšâš' : 'â–º';
+    playPauseBtn.textContent = isPlaying ? '❚❚' : '►';
 }
 
 function updateProgress() {
@@ -428,7 +428,7 @@ function toggleMute() {
 }
 
 function updateVolumeIcon() {
-    volumeIcon.textContent = audio.volume === 0 ? 'â—‹' : audio.volume < 0.5 ? 'â—Ž' : 'â—‰';
+    volumeIcon.textContent = audio.volume === 0 ? '○' : audio.volume < 0.5 ? '◎' : '◉';
 }
 
 // ---- Playlists ----
@@ -450,7 +450,7 @@ function renderPlaylists() {
         const coverUrl = pl.tracks.length > 0 && pl.tracks[0].image ? pl.tracks[0].image : placeholderImage();
         div.innerHTML = '<div class="playlist-item-info">'
             + '<div class="playlist-cover-wrap"><img class="playlist-cover" src="' + coverUrl + '" alt="' + escapeHtml(pl.name) + '" loading="lazy" onerror="this.src=\'' + placeholderImage() + '\'"></div>'
-            + '<span class="playlist-icon">â™ª</span>'
+            + '<span class="playlist-icon">♪</span>'
             + '<div class="playlist-item-text"><div class="playlist-name">' + escapeHtml(pl.name) + '</div>'
             + '<div class="playlist-count">' + pl.tracks.length + ' track' + (pl.tracks.length !== 1 ? 's' : '') + '</div></div></div>';
         div.addEventListener('click', () => openPlaylist(pl.id));
@@ -488,13 +488,13 @@ function openPlaylist(id) {
 
 function renderPlaylistTracks(pl) {
     playlistTrackList.innerHTML = '';
-    if (pl.tracks.length === 0) { playlistTrackList.innerHTML = '<div class="empty-state"><span class="empty-icon">â™ª</span><p>No tracks yet. Search and add some!</p></div>'; return; }
+    if (pl.tracks.length === 0) { playlistTrackList.innerHTML = '<div class="empty-state"><span class="empty-icon">♪</span><p>No tracks yet. Search and add some!</p></div>'; return; }
     pl.tracks.forEach((track, index) => { playlistTrackList.appendChild(createTrackElement(track, index, 'playlist', false)); });
 }
 
 async function renderPlaylistTracksAsync(pl) {
     playlistTrackList.innerHTML = '';
-    if (pl.tracks.length === 0) { playlistTrackList.innerHTML = '<div class="empty-state"><span class="empty-icon">â™ª</span><p>No tracks yet. Search and add some!</p></div>'; return; }
+    if (pl.tracks.length === 0) { playlistTrackList.innerHTML = '<div class="empty-state"><span class="empty-icon">♪</span><p>No tracks yet. Search and add some!</p></div>'; return; }
     const offlineIds = await getAllOfflineTrackIds();
     pl.tracks.forEach((track, index) => { playlistTrackList.appendChild(createTrackElement(track, index, 'playlist', offlineIds.has(track.id))); });
 }
@@ -534,7 +534,7 @@ function showAddToPlaylistModal(track) {
         const div = document.createElement('div');
         div.className = 'playlist-select-item';
         const exists = pl.tracks.some(t => t.id === track.id);
-        div.innerHTML = '<span class="playlist-icon">â™ª</span><span>' + escapeHtml(pl.name) + ' (' + pl.tracks.length + ')' + (exists ? ' âœ“' : '') + '</span>';
+        div.innerHTML = '<span class="playlist-icon">♪</span><span>' + escapeHtml(pl.name) + ' (' + pl.tracks.length + ')' + (exists ? ' ✓' : '') + '</span>';
         if (!exists) div.addEventListener('click', () => { addTrackToPlaylist(pl.id, track); hideModal(addToPlaylistModal); });
         else { div.style.opacity = '0.5'; div.style.cursor = 'default'; }
         playlistSelectList.appendChild(div);
@@ -649,7 +649,7 @@ function showArchivePlaylistPicker(tracks, identifier) {
     playlists.forEach(pl => {
         const div = document.createElement('div');
         div.className = 'playlist-select-item';
-        div.innerHTML = '<span class="playlist-icon">â™ª</span><span>' + escapeHtml(pl.name) + ' (' + pl.tracks.length + ')</span>';
+        div.innerHTML = '<span class="playlist-icon">♪</span><span>' + escapeHtml(pl.name) + ' (' + pl.tracks.length + ')</span>';
         div.addEventListener('click', () => {
             hideModal(addToPlaylistModal);
             let added = 0;

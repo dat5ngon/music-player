@@ -1,7 +1,7 @@
 // Service Worker -- caches app shell for offline use
 // Audio files are stored in IndexedDB (managed by app.js), not here.
 
-const CACHE_NAME = 'music-player-v4';
+const CACHE_NAME = 'music-player-v5';
 const APP_SHELL = [
     './',
     './index.html',
