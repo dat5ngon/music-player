@@ -1659,3 +1659,50 @@ body {
     border-radius: 0 2px 2px 0;
     transition: width 0.2s ease;
 }
+
+/* ── DATCRAFT home button (same in every app) ── */
+.home-btn {
+    position: absolute;
+    top: 10px;
+    left: 10px;
+    z-index: 50;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 44px;
+    height: 44px;
+    border-radius: 50%;
+    background: rgba(255, 255, 255, 0.08);
+    border: 1px solid rgba(255, 255, 255, 0.15);
+    transition: background 0.2s;
+}
+.home-btn:hover { background: rgba(255, 255, 255, 0.16); }
+.home-btn:focus-visible { outline: 2px solid #4ecdc4; outline-offset: 2px; }
+/* ── Touch and text floor: controls at least 44px, text at least 12px ── */
+.btn, .sort-btn, .view-btn, .track-action-btn, .control-btn { min-height: 44px; }
+.view-btn, .track-action-btn, .control-btn, #storageInfoBtn { min-width: 44px; }
+a.btn { display: inline-flex; align-items: center; }
+.progress-bar, .volume-bar,
+.progress-bar:hover, .volume-bar:hover {
+    height: 24px;
+    background: linear-gradient(var(--border), var(--border)) center / 100% 4px no-repeat;
+}
+.progress-bar::-webkit-slider-thumb, .volume-bar::-webkit-slider-thumb { width: 20px; height: 20px; }
+.progress-bar::-webkit-slider-thumb:hover, .volume-bar::-webkit-slider-thumb:hover { transform: none; }
+.progress-bar::-moz-range-thumb, .volume-bar::-moz-range-thumb { width: 20px; height: 20px; }
+.credit, .track-duration, .time, .full-track-badge, .offline-badge,
+.playlist-list.grid-view .playlist-count { font-size: 0.75rem; }
+@media (max-width: 500px) {
+    .subtitle, .btn-small, .playlist-list.grid-view .playlist-name, .track-artist, .np-artist { font-size: 0.75rem; }
+}
+
+/* Touch screens have no hover: keep row actions visible (also on keyboard focus) */
+.track-item:focus-within .track-actions { opacity: 1; }
+@media (hover: none) {
+    .track-actions { opacity: 1; }
+}
+
+/* Keep the centred title clear of the home button on narrow screens */
+@media (max-width: 500px) {
+    .header { padding-left: 52px; padding-right: 52px; }
+}
