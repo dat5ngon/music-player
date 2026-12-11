@@ -697,7 +697,9 @@ function formatSize(bytes) {
 
 function escapeHtml(str) {
     if (!str) return '';
-    const d = document.createElement('div'); d.textContent = str; return d.innerHTML;
+    // Escapes quotes too, so the result is safe inside attribute values
+    return String(str).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;').replace(/'/g, '&#39;');
 }
 
 let toastTimeout;
