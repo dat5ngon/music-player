@@ -206,11 +206,11 @@ function createTrackElement(track, index, context, isOffline) {
     const durationStr = track.duration ? formatTime(track.duration) : '';
     const albumDisplay = track.album && track.album.length > 40 ? track.album.substring(0, 40) + '...' : track.album;
     const offlineBadge = isOffline ? '<span class="offline-badge">Offline</span>' : '';
-    div.innerHTML = '<img class="track-image" src="' + (track.image || placeholderImage()) + '" alt="' + escapeHtml(track.title) + '" loading="lazy" onerror="this.src=\'' + placeholderImage() + '\'">'
+    div.innerHTML = '<img class="track-image" src="' + escapeHtml(track.image || placeholderImage()) + '" alt="' + escapeHtml(track.title) + '" loading="lazy">'
         + '<div class="track-info">'
         + '<div class="track-title" title="' + escapeHtml(track.title) + '">' + escapeHtml(track.title) + '</div>'
         + '<div class="track-artist" title="' + escapeHtml(track.artist) + (track.album ? ' -- ' + escapeHtml(track.album) : '') + '">' + escapeHtml(track.artist) + (albumDisplay ? ' -- ' + escapeHtml(albumDisplay) : '') + '</div>'
-        + '<div class="track-duration">' + durationStr + (track.downloads ? ' · ' + formatNumber(track.downloads) + ' plays' : '') + ' <span class="full-track-badge">Full track</span> ' + offlineBadge + '</div>'
+        + '<div class="track-duration">' + durationStr + (track.downloads ? ' · ' + escapeHtml(formatNumber(track.downloads)) + ' plays' : '') + ' <span class="full-track-badge">Full track</span> ' + offlineBadge + '</div>'
         + '</div>'
         + '<div class="track-actions">'
         + '<button class="track-action-btn play-btn" title="Play">►</button>'
@@ -219,6 +219,7 @@ function createTrackElement(track, index, context, isOffline) {
         + '<button class="track-action-btn dl-offline-btn' + (isOffline ? ' dl-offline-saved' : '') + '" title="' + (isOffline ? 'Remove offline copy' : 'Save for offline') + '">' + (isOffline ? '✓' : '↓') + '</button>'
         + '<button class="track-action-btn dl-device-btn" title="Download to device">💾</button>'
         + '</div>';
+    setImageFallback(div.querySelector('img'));
     div.querySelector('.play-btn').addEventListener('click', (e) => { e.stopPropagation(); setQueueAndPlay(context, index, track); });
     div.addEventListener('dblclick', () => setQueueAndPlay(context, index, track));
     if (context === 'search') div.querySelector('.add-btn').addEventListener('click', (e) => { e.stopPropagation(); showAddToPlaylistModal(track); });
@@ -341,6 +342,11 @@ function placeholderImage() {
     return "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 48 48'%3E%3Crect fill='%2316213e' width='48' height='48'/%3E%3Ctext x='24' y='30' text-anchor='middle' fill='%236c6c80' font-size='20'%3E%E2%99%AB%3C/text%3E%3C/svg%3E";
 }
 
+// Swap in the placeholder once if a cover fails to load
+function setImageFallback(img) {
+    img.addEventListener('error', () => { img.src = placeholderImage(); }, { once: true });
+}
+
 // ---- Playback ----
 async function playTrack(track) {
     if (!track.audioUrl) { showToast('No audio available'); return; }
@@ -449,10 +455,11 @@ function renderPlaylists() {
         div.className = 'playlist-item';
         const coverUrl = pl.tracks.length > 0 && pl.tracks[0].image ? pl.tracks[0].image : placeholderImage();
         div.innerHTML = '<div class="playlist-item-info">'
-            + '<div class="playlist-cover-wrap"><img class="playlist-cover" src="' + coverUrl + '" alt="' + escapeHtml(pl.name) + '" loading="lazy" onerror="this.src=\'' + placeholderImage() + '\'"></div>'
+            + '<div class="playlist-cover-wrap"><img class="playlist-cover" src="' + escapeHtml(coverUrl) + '" alt="' + escapeHtml(pl.name) + '" loading="lazy"></div>'
             + '<span class="playlist-icon">♪</span>'
             + '<div class="playlist-item-text"><div class="playlist-name">' + escapeHtml(pl.name) + '</div>'
             + '<div class="playlist-count">' + pl.tracks.length + ' track' + (pl.tracks.length !== 1 ? 's' : '') + '</div></div></div>';
+        setImageFallback(div.querySelector('img'));
         div.addEventListener('click', () => openPlaylist(pl.id));
         playlistList.appendChild(div);
     });

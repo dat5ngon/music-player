@@ -62,9 +62,11 @@ async function syncImportPlaylists() {
         let added = 0, updated = 0;
         for (const pl of imported) {
             if (!pl.id || !pl.name) continue;
+            // tracks.length is rendered as HTML, so only accept a real array
+            pl.tracks = Array.isArray(pl.tracks) ? pl.tracks : [];
             if (existingIds.has(pl.id)) {
                 const local = playlists.find(p => p.id === pl.id);
-                if (local) { local.tracks = pl.tracks || []; local.name = pl.name; updated++; }
+                if (local) { local.tracks = pl.tracks; local.name = pl.name; updated++; }
             } else { playlists.push(pl); added++; }
         }
         savePlaylists(); renderPlaylists();
